@@ -1,0 +1,123 @@
+
+#include <stdio.h>
+
+int m, linear[50], quad[50];
+
+/* Hash function */
+int hash(int key)
+{
+    return key % m;
+}
+
+/* Linear Probing */
+void insertLinear(int key)
+{
+    int i, idx;
+
+    printf("Linear %d: h=%d tries", key, hash(key));
+
+    for (i = 0; i < m; i++)
+    {
+        idx = (hash(key) + i) % m;
+        printf(" %d", idx);
+
+        if (linear[idx] == -1)
+        {
+            linear[idx] = key;
+            printf(" -> stored at %d\n", idx);
+            return;
+        }
+    }
+
+    printf(" -> TABLE FULL\n");
+}
+
+/* Quadratic Probing */
+void insertQuadratic(int key)
+{
+    int i, idx;
+
+    printf("Quadratic %d: h=%d tries", key, hash(key));
+
+    for (i = 0; i < m; i++)
+    {
+        idx = (hash(key) + i * i) % m;
+        printf(" %d", idx);
+
+        if (quad[idx] == -1)
+        {
+            quad[idx] = key;
+            printf(" -> stored at %d\n", idx);
+            return;
+        }
+    }
+
+    printf(" -> NO FREE SLOT FOUND\n");
+}
+
+int main()
+{
+    int n, i, key;
+
+    printf("Table size m (max 50): ");
+    scanf("%d", &m);
+
+    if (m < 1 || m > 50)
+    {
+        printf("Invalid table size!\n");
+        return 1;
+    }
+
+    /* Initialize hash tables */
+    for (i = 0; i < m; i++)
+    {
+        linear[i] = -1;
+        quad[i] = -1;
+    }
+
+    printf("Number of vehicles: ");
+    scanf("%d", &n);
+
+    if (n < 0)
+    {
+        printf("Invalid number of vehicles!\n");
+        return 1;
+    }
+
+    printf("Enter %d registration numbers:\n", n);
+
+    for (i = 0; i < n; i++)
+    {
+        scanf("%d", &key);
+
+        if (key < 0)
+        {
+            printf("Registration number must be non-negative.\n");
+            i--;
+            continue;
+        }
+
+        insertLinear(key);
+        insertQuadratic(key);
+    }
+
+    /* Display hash tables */
+    printf("\nIndex   Linear   Quadratic\n");
+
+    for (i = 0; i < m; i++)
+    {
+        printf("%3d", i);
+
+        if (linear[i] == -1)
+            printf("%9s", "-");
+        else
+            printf("%9d", linear[i]);
+
+        if (quad[i] == -1)
+            printf("%12s\n", "-");
+        else
+            printf("%12d\n", quad[i]);
+    }
+
+    return 0;
+}
