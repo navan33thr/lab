@@ -1,0 +1,197 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+
+struct node {
+    char ssn[15], name[30], dept[20], desig[20], phone[15];
+    float salary;
+    struct node *prev, *next;
+};
+
+typedef struct node *NODE;
+
+NODE first = NULL, last = NULL;
+
+/* Create a new employee node */
+NODE getnode()
+{
+    NODE t = (NODE)malloc(sizeof(struct node));
+
+    if (t == NULL) {
+        printf("Memory allocation failed!\n");
+        exit(1);
+    }
+
+    printf("Enter SSN Name Dept Desig Salary Phone: ");
+
+    scanf("%14s %29s %19s %19s %f %14s",
+          t->ssn, t->name, t->dept, t->desig,
+          &t->salary, t->phone);
+
+    t->prev = NULL;
+    t->next = NULL;
+
+    return t;
+}
+
+/* Insert at end */
+void insertEnd()
+{
+    NODE t = getnode();
+
+    if (first == NULL) {
+        first = last = t;
+    }
+    else {
+        last->next = t;
+        t->prev = last;
+        last = t;
+    }
+}
+
+/* Insert at front */
+void insertFront()
+{
+    NODE t = getnode();
+
+    if (first == NULL) {
+        first = last = t;
+    }
+    else {
+        t->next = first;
+        first->prev = t;
+        first = t;
+    }
+}
+
+/* Delete from end */
+void deleteEnd()
+{
+    NODE t = last;
+
+    if (t == NULL) {
+        printf("List is empty\n");
+        return;
+    }
+
+    last = t->prev;
+
+    if (last == NULL) {
+        first = NULL;
+    }
+    else {
+        last->next = NULL;
+    }
+
+    printf("Deleted: %s %s\n", t->ssn, t->name);
+    free(t);
+}
+
+/* Delete from front */
+void deleteFront()
+{
+    NODE t = first;
+
+    if (t == NULL) {
+        printf("List is empty\n");
+        return;
+    }
+
+    first = t->next;
+
+    if (first == NULL) {
+        last = NULL;
+    }
+    else {
+        first->prev = NULL;
+    }
+
+    printf("Deleted: %s %s\n", t->ssn, t->name);
+    free(t);
+}
+
+/* Display employee details */
+void display()
+{
+    NODE t;
+    int count = 0;
+
+    if (first == NULL) {
+        printf("List is empty\n");
+        return;
+    }
+
+    printf("\nSSN\tName\tDept\tDesig\tSalary\tPhone\n");
+
+    for (t = first; t != NULL; t = t->next) {
+        printf("%s\t%s\t%s\t%s\t%.2f\t%s\n",
+               t->ssn, t->name, t->dept, t->desig,
+               t->salary, t->phone);
+        count++;
+    }
+
+    printf("Total nodes = %d\n", count);
+}
+
+/* Main function */
+int main()
+{
+    int ch, i, n;
+
+    for (;;) {
+        printf("\n1. Create");
+        printf("\n2. Display");
+        printf("\n3. InsFront");
+        printf("\n4. InsEnd");
+        printf("\n5. DelFront");
+        printf("\n6. DelEnd");
+        printf("\n7. Exit");
+        printf("\nChoice: ");
+
+        scanf("%d", &ch);
+
+        switch (ch) {
+
+            case 1:
+                printf("How many employees? ");
+                scanf("%d", &n);
+
+                for (i = 0; i < n; i++) {
+                    insertEnd();
+                }
+                break;
+
+            case 2:
+                display();
+                break;
+
+            case 3:
+                insertFront();
+                break;
+
+            case 4:
+                insertEnd();
+                break;
+
+            case 5:
+                deleteFront();
+                break;
+
+            case 6:
+                deleteEnd();
+                break;
+
+            case 7:
+                while (first != NULL) {
+                    NODE t = first;
+                    first = first->next;
+                    free(t);
+                }
+                last = NULL;
+                return 0;
+
+            default:
+                printf("Invalid choice!\n");
+        }
+    }
+}
