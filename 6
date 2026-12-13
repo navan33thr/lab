@@ -1,0 +1,176 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+
+struct node {
+    char usn[15], name[30], prog[20], phone[15];
+    int sem;
+    struct node *next;
+};
+
+typedef struct node *NODE;
+
+NODE first = NULL;
+
+/* Create a new node */
+NODE getnode()
+{
+    NODE t = (NODE)malloc(sizeof(struct node));
+
+    if (t == NULL) {
+        printf("Memory allocation failed!\n");
+        exit(1);
+    }
+
+    printf("Enter USN Name Programme Sem Phone: ");
+    scanf("%14s %29s %19s %d %14s",
+          t->usn, t->name, t->prog, &t->sem, t->phone);
+
+    t->next = NULL;
+    return t;
+}
+
+/* Insert at front */
+void insertFront()
+{
+    NODE t = getnode();
+
+    t->next = first;
+    first = t;
+}
+
+/* Insert at end */
+void insertEnd()
+{
+    NODE t = getnode(), p;
+
+    if (first == NULL) {
+        first = t;
+    }
+    else {
+        for (p = first; p->next != NULL; p = p->next)
+            ;
+
+        p->next = t;
+    }
+}
+
+/* Delete from front */
+void deleteFront()
+{
+    NODE t = first;
+
+    if (t == NULL) {
+        printf("List is empty\n");
+        return;
+    }
+
+    first = t->next;
+
+    printf("Deleted: %s %s\n", t->usn, t->name);
+    free(t);
+}
+
+/* Delete from end */
+void deleteEnd()
+{
+    NODE p, t;
+
+    if (first == NULL) {
+        printf("List is empty\n");
+        return;
+    }
+
+    if (first->next == NULL) {
+        t = first;
+        first = NULL;
+    }
+    else {
+        for (p = first; p->next->next != NULL; p = p->next)
+            ;
+
+        t = p->next;
+        p->next = NULL;
+    }
+
+    printf("Deleted: %s %s\n", t->usn, t->name);
+    free(t);
+}
+
+/* Display all students */
+void display()
+{
+    NODE p;
+    int count = 0;
+
+    if (first == NULL) {
+        printf("List is empty\n");
+        return;
+    }
+
+    printf("\nUSN\tName\tProg\tSem\tPhone\n");
+
+    for (p = first; p != NULL; p = p->next) {
+        printf("%s\t%s\t%s\t%d\t%s\n",
+               p->usn, p->name, p->prog, p->sem, p->phone);
+        count++;
+    }
+
+    printf("Total nodes = %d\n", count);
+}
+
+/* Main function */
+int main()
+{
+    int ch, i, n;
+
+    for (;;) {
+        printf("\n1. Create");
+        printf("\n2. Display");
+        printf("\n3. InsFront");
+        printf("\n4. InsEnd");
+        printf("\n5. DelFront");
+        printf("\n6. DelEnd");
+        printf("\n7. Exit");
+        printf("\nChoice: ");
+
+        scanf("%d", &ch);
+
+        switch (ch) {
+
+            case 1:
+                printf("How many students? ");
+                scanf("%d", &n);
+
+                for (i = 0; i < n; i++)
+                    insertFront();
+                break;
+
+            case 2:
+                display();
+                break;
+
+            case 3:
+                insertFront();
+                break;
+
+            case 4:
+                insertEnd();
+                break;
+
+            case 5:
+                deleteFront();
+                break;
+
+            case 6:
+                deleteEnd();
+                break;
+
+            case 7:
+                return 0;
+
+            default:
+                printf("Invalid choice!\n");
+        }
+    }
+}
