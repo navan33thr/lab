@@ -1,0 +1,114 @@
+
+#include <stdio.h>
+
+int n, adj[10][10], visited[10];
+char city[10][20];
+
+void dfs(int v)
+{
+    int i;
+    visited[v] = 1;
+    printf("%s ", city[v]);
+
+    for (i = 0; i < n; i++)
+    {
+        if (adj[v][i] == 1 && visited[i] == 0)
+            dfs(i);
+    }
+}
+
+void bfs(int s)
+{
+    int q[10], f = 0, r = 0, v, i;
+
+    visited[s] = 1;
+    q[r++] = s;
+
+    while (f < r)
+    {
+        v = q[f++];
+        printf("%s ", city[v]);
+
+        for (i = 0; i < n; i++)
+        {
+            if (adj[v][i] == 1 && visited[i] == 0)
+            {
+                visited[i] = 1;
+                q[r++] = i;
+            }
+        }
+    }
+}
+
+int main()
+{
+    int i, j, s, ch;
+
+    printf("Number of cities (max 10): ");
+    scanf("%d", &n);
+
+    if (n < 1 || n > 10)
+    {
+        printf("Invalid number of cities!\n");
+        return 1;
+    }
+
+    printf("Enter city names:\n");
+    for (i = 0; i < n; i++)
+        scanf("%19s", city[i]);
+
+    printf("Enter adjacency matrix (%d x %d):\n", n, n);
+    for (i = 0; i < n; i++)
+    {
+        for (j = 0; j < n; j++)
+            scanf("%d", &adj[i][j]);
+    }
+
+    printf("\nAdjacency Matrix:\n");
+    for (i = 0; i < n; i++)
+    {
+        for (j = 0; j < n; j++)
+            printf("%d ", adj[i][j]);
+
+        printf("\n");
+    }
+
+    printf("\nCity numbers:\n");
+    for (i = 0; i < n; i++)
+        printf("%d - %s\n", i, city[i]);
+
+    printf("Start city number: ");
+    scanf("%d", &s);
+
+    if (s < 0 || s >= n)
+    {
+        printf("Invalid starting city!\n");
+        return 1;
+    }
+
+    printf("1. DFS  2. BFS: ");
+    scanf("%d", &ch);
+
+    if (ch != 1 && ch != 2)
+    {
+        printf("Invalid choice!\n");
+        return 1;
+    }
+
+    printf("\nCities reachable from %s: ", city[s]);
+
+    if (ch == 1)
+        dfs(s);
+    else
+        bfs(s);
+
+    printf("\n");
+
+    for (i = 0; i < n; i++)
+    {
+        if (visited[i] == 0)
+            printf("%s is NOT reachable\n", city[i]);
+    }
+
+    return 0;
+}
