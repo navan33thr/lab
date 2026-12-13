@@ -1,0 +1,146 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct node {
+    long long isbn;
+    char title[100];
+    struct node *left, *right;
+};
+
+typedef struct node *NODE;
+
+/* Insert a new book into BST */
+NODE insert(NODE root, long long isbn, char title[])
+{
+    if (root == NULL) {
+        root = (NODE)malloc(sizeof(struct node));
+
+        if (root == NULL) {
+            printf("Memory allocation failed!\n");
+            exit(1);
+        }
+
+        root->isbn = isbn;
+        strcpy(root->title, title);
+        root->left = root->right = NULL;
+    }
+    else if (isbn < root->isbn) {
+        root->left = insert(root->left, isbn, title);
+    }
+    else if (isbn > root->isbn) {
+        root->right = insert(root->right, isbn, title);
+    }
+    else {
+        printf("ISBN already exists\n");
+    }
+
+    return root;
+}
+
+/* Inorder traversal */
+void inorder(NODE root)
+{
+    if (root != NULL) {
+        inorder(root->left);
+        printf("%lld %s\n", root->isbn, root->title);
+        inorder(root->right);
+    }
+}
+
+/* Preorder traversal */
+void preorder(NODE root)
+{
+    if (root != NULL) {
+        printf("%lld %s\n", root->isbn, root->title);
+        preorder(root->left);
+        preorder(root->right);
+    }
+}
+
+/* Postorder traversal */
+void postorder(NODE root)
+{
+    if (root != NULL) {
+        postorder(root->left);
+        postorder(root->right);
+        printf("%lld %s\n", root->isbn, root->title);
+    }
+}
+
+/* Search for a book using ISBN */
+void search(NODE root, long long isbn)
+{
+    while (root != NULL && root->isbn != isbn) {
+        root = (isbn < root->isbn) ? root->left : root->right;
+    }
+
+    if (root != NULL) {
+        printf("Found: %s\n", root->title);
+    }
+    else {
+        printf("Book not found\n");
+    }
+}
+
+/* Main function */
+int main()
+{
+    NODE root = NULL;
+    int ch;
+    long long isbn;
+    char title[100];
+
+    while (1) {
+        printf("\n1. Insert");
+        printf("\n2. Inorder");
+        printf("\n3. Preorder");
+        printf("\n4. Postorder");
+        printf("\n5. Search");
+        printf("\n6. Exit");
+        printf("\nChoice: ");
+
+        scanf("%d", &ch);
+
+        switch (ch) {
+
+            case 1:
+                printf("ISBN: ");
+                scanf("%lld", &isbn);
+
+                printf("Title: ");
+                scanf(" %99[^\n]", title);
+
+                root = insert(root, isbn, title);
+                break;
+
+            case 2:
+                printf("\nInorder Traversal:\n");
+                inorder(root);
+                break;
+
+            case 3:
+                printf("\nPreorder Traversal:\n");
+                preorder(root);
+                break;
+
+            case 4:
+                printf("\nPostorder Traversal:\n");
+                postorder(root);
+                break;
+
+            case 5:
+                printf("ISBN to search: ");
+                scanf("%lld", &isbn);
+                search(root, isbn);
+                break;
+
+            case 6:
+                return 0;
+
+            default:
+                printf("Invalid choice!\n");
+        }
+    }
+}
